@@ -1,0 +1,7 @@
+# Namespace : un "dossier" isolé dans le cluster pour ranger nos ressources.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: demo
+  labels:
+    environment: dev

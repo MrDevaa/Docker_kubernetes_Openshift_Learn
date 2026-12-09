@@ -1,0 +1,25 @@
+# Ingress : règles de routage HTTP(S) depuis l'extérieur vers les Services.
+# ⚠️ Nécessite un contrôleur Ingress installé dans le cluster.
+#    minikube :  minikube addons enable ingress
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: hello
+  namespace: demo
+spec:
+  ingressClassName: nginx          # quel contrôleur Ingress applique ces règles
+  rules:
+    - host: hello.local            # nom d'hôte (à ajouter dans /etc/hosts pour tester)
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: hello        # Service cible
+                port:
+                  number: 80
+  # Pour HTTPS : ajouter une section tls avec un Secret contenant le certificat
+  # tls:
+  #   - hosts: [hello.local]
+  #     secretName: hello-tls

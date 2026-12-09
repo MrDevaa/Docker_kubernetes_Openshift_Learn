@@ -1,0 +1,16 @@
+# Service : IP et nom DNS stables devant les Pods "app: hello",
+# avec répartition de charge entre eux.
+apiVersion: v1
+kind: Service
+metadata:
+  name: hello
+  namespace: demo
+spec:
+  type: ClusterIP          # interne au cluster. Autres choix : NodePort, LoadBalancer, ExternalName
+  selector:
+    app: hello             # envoie le trafic aux Pods qui ont ce label
+  ports:
+    - port: 80             # port du Service
+      targetPort: 3000     # port du conteneur
+# Depuis un autre Pod :  curl http://hello.demo.svc.cluster.local
+# Depuis ta machine   :  kubectl port-forward -n demo svc/hello 8080:80  puis  curl localhost:8080

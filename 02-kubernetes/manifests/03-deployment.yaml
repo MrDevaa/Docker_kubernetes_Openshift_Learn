@@ -1,0 +1,69 @@
+# Deployment : gère un ReplicaSet qui maintient N Pods identiques,
+# et permet les mises à jour progressives et les retours en arrière.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hello
+  namespace: demo
+  labels:
+    app: hello
+spec:
+  replicas: 3                       # état désiré : 3 Pods
+
+  selector:                         # quels Pods ce Deployment gère…
+    matchLabels:
+      app: hello                    # …ceux qui ont ce label
+
+  strategy:                         # comment faire les mises à jour
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1                   # 1 Pod de plus autorisé pendant la mise à jour
+      maxUnavailable: 0             # jamais moins de 3 Pods disponibles
+
+  template:                         # modèle des Pods à créer
+    metadata:
+      labels:
+        app: hello                  # doit correspondre au selector
+    spec:
+      containers:
+        - name: hello
+          image: hello-node:1.0     # toujours un tag précis, jamais "latest"
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 3000
+
+          # Configuration injectée depuis la ConfigMap et le Secret
+          envFrom:
+            - configMapRef:
+                name: hello-config
+          env:
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: hello-secret
+                  key: DB_PASSWORD
+
+          # Ressources : réservées (requests) et maximum (limits)
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi
+
+          # Sonde de disponibilité : le Pod reçoit du trafic seulement si elle réussit
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 3000
+            initialDelaySeconds: 2
+            periodSeconds: 5
+
+          # Sonde de vie : si elle échoue, le conteneur est redémarré
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 3000
+            initialDelaySeconds: 10
+            periodSeconds: 10

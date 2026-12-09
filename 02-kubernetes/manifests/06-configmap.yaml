@@ -1,0 +1,10 @@
+# ConfigMap : configuration NON sensible, injectée dans les Pods.
+# Changer ces valeurs ne demande pas de reconstruire l'image.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: hello-config
+  namespace: demo
+data:
+  MESSAGE: "Hello depuis Kubernetes"   # lu par app.js
+  LOG_LEVEL: "info"

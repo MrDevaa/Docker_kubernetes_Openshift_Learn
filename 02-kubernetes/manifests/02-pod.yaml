@@ -1,0 +1,17 @@
+# Pod : la plus petite unité déployable.
+# ⚠️ Pour apprendre seulement : un Pod seul n'est PAS recréé s'il meurt.
+# En pratique, on utilise un Deployment (voir 03-deployment.yaml).
+apiVersion: v1
+kind: Pod
+metadata:
+  name: hello-pod
+  namespace: demo
+  labels:
+    app: hello-pod            # étiquette pour retrouver ce Pod
+spec:
+  containers:
+    - name: hello
+      image: hello-node:1.0
+      imagePullPolicy: IfNotPresent   # utilise l'image locale si elle existe
+      ports:
+        - containerPort: 3000
