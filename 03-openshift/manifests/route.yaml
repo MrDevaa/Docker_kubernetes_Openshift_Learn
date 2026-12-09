@@ -1,0 +1,16 @@
+# Route : expose un Service à l'extérieur du cluster (spécifique à OpenShift).
+# Équivalent rapide :  oc expose service hello
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: hello
+spec:
+  # host: hello.apps.mon-cluster.com   # sinon OpenShift génère un nom automatiquement
+  to:
+    kind: Service
+    name: hello
+  port:
+    targetPort: 8080                     # port (ou nom de port) du Service
+  tls:
+    termination: edge                    # HTTPS terminé au routeur
+    insecureEdgeTerminationPolicy: Redirect   # HTTP → HTTPS

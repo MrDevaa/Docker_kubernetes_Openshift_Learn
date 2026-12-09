@@ -1,0 +1,9 @@
+# ImageStream : un ensemble de pointeurs (tags) vers des images.
+# Le BuildConfig y pousse ses images ; le Deployment peut le suivre.
+apiVersion: image.openshift.io/v1
+kind: ImageStream
+metadata:
+  name: hello
+spec:
+  lookupPolicy:
+    local: true     # permet d'écrire "image: hello:latest" dans un Deployment du même projet

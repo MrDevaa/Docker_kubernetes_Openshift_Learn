@@ -1,0 +1,58 @@
+# BuildConfig : le "plan" de construction d'une image dans OpenShift.
+# Source (Git) + Stratégie (S2I) + Sortie (ImageStream) + Déclencheurs.
+apiVersion: build.openshift.io/v1
+kind: BuildConfig
+metadata:
+  name: hello
+spec:
+  runPolicy: Serial                      # un build à la fois (Parallel, SerialLatestOnly)
+
+  # 1. SOURCE : d'où vient le code
+  source:
+    type: Git
+    git:
+      uri: https://github.com/sclorg/nodejs-ex.git
+      ref: master
+    # contextDir: app                    # sous-dossier du dépôt, si besoin
+
+  # 2. STRATÉGIE : comment construire
+  strategy:
+    type: Source                         # Source = S2I (autres : Docker, Custom)
+    sourceStrategy:
+      from:                              # image builder Node.js fournie par OpenShift
+        kind: ImageStreamTag
+        namespace: openshift
+        name: nodejs:20-ubi9
+
+  # 3. SORTIE : où va l'image construite
+  output:
+    to:
+      kind: ImageStreamTag
+      name: hello:latest
+
+  # Hook optionnel lancé dans l'image construite ; s'il échoue, le build échoue
+  # postCommit:
+  #   script: "npm test"
+
+  # 4. DÉCLENCHEURS : quand reconstruire
+  triggers:
+    - type: ConfigChange                 # à la création de ce BuildConfig
+    - type: ImageChange                  # quand l'image builder nodejs:20-ubi9 change
+      imageChange: {}
+    - type: GitHub                       # sur un push GitHub (URL : oc describe bc/hello)
+      github:
+        secretReference:
+          name: hello-webhook
+    - type: Generic                      # webhook générique (tout outil qui sait faire un POST)
+      generic:
+        secretReference:
+          name: hello-webhook
+---
+# Secret utilisé dans l'URL des webhooks (à changer !)
+apiVersion: v1
+kind: Secret
+metadata:
+  name: hello-webhook
+type: Opaque
+stringData:
+  WebHookSecretKey: "change-moi"
