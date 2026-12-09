@@ -1,0 +1,10 @@
+{
+  "name": "hello-node",
+  "version": "1.0.0",
+  "description": "Application d'exemple pour apprendre Docker, Kubernetes et OpenShift",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js"
+  },
+  "license": "MIT"
+}
